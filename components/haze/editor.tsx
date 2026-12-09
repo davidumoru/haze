@@ -295,7 +295,7 @@ export function Editor() {
           <span data-name="logo">
             <LogoIcon />
           </span>
-          haze <small>flower photo → dreamy background</small>
+          haze
         </h1>
         <Toolbar aria-label="Actions" data-name="tray">
           <KeyButton label="Undo" shortcut="mod+z" className="c-pink" disabled={!canUndo} onPress={undo}>

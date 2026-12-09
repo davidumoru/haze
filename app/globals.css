@@ -166,11 +166,6 @@ h2,
     font-size: 30px;
     line-height: 1;
   }
-
-  & small {
-    color: var(--mute);
-    font: 700 14px/1.2 var(--ui-font-sans);
-  }
 }
 
 [data-name="logo"] {
@@ -915,10 +910,6 @@ h2,
   [data-name="header"] {
     gap: 10px;
     padding: 12px 12px 8px;
-
-    & small {
-      display: none;
-    }
   }
 
   [data-slot="toolbar"][data-name="tray"] {
