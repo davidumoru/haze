@@ -267,21 +267,15 @@ function framing(state: Haze) {
   return Object.fromEntries(FRAMING.map((key) => [key, state[key]])) as Pick<Haze, (typeof FRAMING)[number]>
 }
 
-export function resetEffects(state: Haze): Haze {
-  return { ...structuredClone(BASE), ...framing(state) }
-}
-
 export function applyLook(state: Haze, look: string): Haze {
-  const next: Haze = { ...resetEffects(state), ...structuredClone(PRESETS[look]) }
+  const next: Haze = { ...structuredClone(BASE), ...framing(state), ...structuredClone(PRESETS[look]) }
   next.look = look
   next.lookSig = signature(next)
   return next
 }
 
-export function withLookTracked(state: Haze): Haze {
-  return state.look && signature(state) !== state.lookSig
-    ? { ...state, look: "" }
-    : state
+export function isEdited(state: Haze) {
+  return Boolean(state.look) && signature(state) !== state.lookSig
 }
 
 export function spline(points: Point[]) {

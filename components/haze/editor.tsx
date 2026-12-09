@@ -50,7 +50,7 @@ import {
   TEXTURE_MODES,
   applyLook,
   goCrazy,
-  resetEffects,
+  isEdited,
   shuffleCurve,
   type Aspect,
   type Channel,
@@ -324,9 +324,15 @@ export function Editor() {
             title="Looks"
             tip="Start from a finished look, then change anything below. Double-click any slider to reset it."
             actions={
-              <Button data-name="chip" className="c-pink" onClick={() => replace(resetEffects(latestRef.current))}>
-                Reset effects
-              </Button>
+              isEdited(state) && (
+                <Button
+                  data-name="chip"
+                  className="c-pink"
+                  onClick={() => replace(applyLook(latestRef.current, latestRef.current.look))}
+                >
+                  Revert
+                </Button>
+              )
             }
           >
             <Segments

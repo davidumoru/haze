@@ -5,7 +5,6 @@ import {
   freshState,
   loadState,
   saveState,
-  withLookTracked,
   type Haze,
 } from "@/lib/haze/model"
 
@@ -24,7 +23,7 @@ function reducer(store: Store, action: Action): Store {
     case "set":
       return { ...store, state: action.state }
     case "commit": {
-      const state = withLookTracked(action.state ?? store.state)
+      const state = action.state ?? store.state
       const json = JSON.stringify(state)
       if (json === store.past[store.index]) return { ...store, state }
       const past = [...store.past.slice(0, store.index + 1), json].slice(-LIMIT)

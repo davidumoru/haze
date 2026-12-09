@@ -6,9 +6,8 @@ import {
   applyLook,
   curvesLut,
   goCrazy,
-  resetEffects,
+  isEdited,
   spline,
-  withLookTracked,
 } from "@/lib/haze/model"
 
 test("a straight curve maps every level to itself", () => {
@@ -27,21 +26,18 @@ test("a curve passes through its points and stays in range", () => {
   }
 })
 
-test("a look only changes effects and is dropped once an effect changes", () => {
+test("a look only changes effects and stays picked while edited", () => {
   const before = { ...BASE, aspect: "9:16" as const, photo: "torp", zoom: 2, ox: 0.1, hue: 90 }
-  const look = applyLook(before, "Sky dye")
-  expect(look).toMatchObject({ aspect: "9:16", photo: "torp", zoom: 2, ox: 0.1, hue: 0 })
-  expect(look.motion).toBe(PRESETS["Sky dye"].motion)
-  expect(withLookTracked({ ...look, zoom: 3, photo: "cosmos" }).look).toBe("Sky dye")
-  expect(withLookTracked({ ...look, hue: 12 }).look).toBe("")
-})
-
-test("resetting effects keeps the photo and framing", () => {
-  const state = applyLook({ ...BASE, photo: "torp", zoom: 2, rot: 15 }, "Sherbet")
-  const reset = resetEffects(state)
-  expect(reset).toMatchObject({ photo: "torp", zoom: 2, rot: 15, look: "" })
-  expect(reset.curves).toEqual(BASE.curves)
-  expect(reset.grain).toBe(0)
+  const look = applyLook(before, "Dogwood")
+  expect(look).toMatchObject({ aspect: "9:16", photo: "torp", zoom: 2, ox: 0.1 })
+  expect(look.hue).toBe(PRESETS.Dogwood.hue)
+  expect(isEdited(look)).toBe(false)
+  expect(isEdited({ ...look, zoom: 3, photo: "cosmos" })).toBe(false)
+  const edited = { ...look, grain: 80 }
+  expect(isEdited(edited)).toBe(true)
+  expect(edited.look).toBe("Dogwood")
+  expect(isEdited(applyLook(edited, edited.look))).toBe(false)
+  expect(isEdited(BASE)).toBe(false)
 })
 
 test("going crazy only touches colour", () => {

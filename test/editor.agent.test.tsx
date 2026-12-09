@@ -16,7 +16,6 @@ const CONTROLS = [
   "Export",
   "Hold to compare",
   "Look",
-  "Reset effects",
   "Photo",
   "Upload image",
   "Shuffle curve",
@@ -96,7 +95,8 @@ test("an agent can build a look", async () => {
   expect(state.tex).toBe(3)
   expect(state.aspect).toBe("9:16")
   expect(state.curves.r).toEqual([[0, 0.2], [0.5, 0.7], [1, 1]])
-  expect(state.look).toBe("")
+  expect(state.look).toBe("Sherbet")
+  expect(screen.getByRole("button", { name: "Revert" })).toBeTruthy()
   expect(screen.getByRole("slider", { name: "Hue" })).toHaveProperty("value", "40")
   expect(screen.getByRole("combobox", { name: "Layer blend" }).textContent).toBe("Screen")
   expect(screen.getByRole("switch", { name: "Monochrome grain" }).getAttribute("aria-checked")).toBe("false")
@@ -133,34 +133,35 @@ test("an agent can undo and go crazy from the toolbar", async () => {
   })
   expect(result.ok, result.error?.message).toBe(true)
   await settle()
-  expect(saved().look).toBe("")
+  expect(screen.getByRole("button", { name: "Revert" })).toBeTruthy()
   expect(undo.getAttribute("aria-disabled")).toBeNull()
 
   result = await agent.act({ steps: [{ ref: "Actions", action: "press", args: ["Undo"] }] })
   expect(result.ok, result.error?.message).toBe(true)
   await settle()
-  expect(saved().look).toBe("Dogwood")
+  expect(screen.queryByRole("button", { name: "Revert" })).toBeNull()
 })
 
-test("a look keeps the photo, and reset effects keeps it too", async () => {
+test("revert appears only after an edit and restores the look, not the photo", async () => {
   render(<Editor />)
   await settle()
+  expect(screen.queryByRole("button", { name: "Revert" })).toBeNull()
 
   let result = await agent.act({
     steps: [
       { ref: "Photo", action: "setValue", args: ["Cosmos"] },
-      { ref: "Look", action: "setValue", args: ["Sky dye"] },
+      { ref: "Hue", action: "setValue", args: [90] },
     ],
   })
   expect(result.ok, result.error?.message).toBe(true)
   await settle()
-  expect(saved()).toMatchObject({ photo: "cosmos", look: "Sky dye", motion: 5 })
+  expect(saved()).toMatchObject({ photo: "cosmos", look: "Dogwood", hue: 90 })
 
-  result = await agent.act({ steps: [{ ref: "Reset effects", action: "press" }] })
+  result = await agent.act({ steps: [{ ref: "Revert", action: "press" }] })
   expect(result.ok, result.error?.message).toBe(true)
   await settle()
-  expect(saved()).toMatchObject({ photo: "cosmos", look: "", motion: 0, grain: 0 })
-  expect(screen.queryByRole("radio", { name: "Plain photo" })).toBeNull()
+  expect(saved()).toMatchObject({ photo: "cosmos", look: "Dogwood", hue: -20 })
+  expect(screen.queryByRole("button", { name: "Revert" })).toBeNull()
 })
 
 test("an agent can reset a curve and pick a photo", async () => {
