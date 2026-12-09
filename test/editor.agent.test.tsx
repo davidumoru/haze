@@ -69,7 +69,7 @@ test("an agent can build a look", async () => {
 
   const result = await agent.act({
     steps: [
-      { ref: "Look", action: "setValue", args: ["Sherbet"] },
+      { ref: "Look", action: "setValue", args: ["Meadow"] },
       { ref: "Hue", action: "setValue", args: [40] },
       { ref: "Layer blend", action: "setValue", args: ["Screen"] },
       { ref: "Layer colour", action: "setValue", args: ["#00aaff"] },
@@ -95,7 +95,7 @@ test("an agent can build a look", async () => {
   expect(state.tex).toBe(3)
   expect(state.aspect).toBe("9:16")
   expect(state.curves.r).toEqual([[0, 0.2], [0.5, 0.7], [1, 1]])
-  expect(state.look).toBe("Sherbet")
+  expect(state.look).toBe("Meadow")
   expect(screen.getByRole("button", { name: "Revert" })).toBeTruthy()
   expect(screen.getByRole("slider", { name: "Hue" })).toHaveProperty("value", "40")
   expect(screen.getByRole("combobox", { name: "Layer blend" }).textContent).toBe("Screen")

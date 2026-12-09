@@ -343,7 +343,7 @@ export function Editor() {
             />
           </Card>
 
-          <Card title="Photo" tip="Pick a picture you like. Close-ups of petals work best.">
+          <Card title="Photo" tip="Pick a picture you like. Flowers, grass and skies blur best.">
             <div data-name="thumbs">
               <RadioGroup
                 aria-label="Photo"
