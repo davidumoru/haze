@@ -55,6 +55,7 @@ import {
   type Channel,
   type Haze,
 } from "@/lib/haze/model"
+import { connectAgent } from "@/lib/agent"
 import type { Renderer } from "@/lib/haze/renderer"
 import { CurvesEditor } from "./curves-editor"
 import { CrazyIcon, LogoIcon, RedoIcon, UndoIcon } from "./icons"
@@ -219,6 +220,8 @@ export function Editor() {
   const [channel, setChannel] = useState<Channel>("rgb")
   const [upload, setUpload] = useState<string | null>(null)
   const [exportWidth, setExportWidth] = useState("2160")
+
+  useEffect(() => connectAgent(), [])
 
   useEffect(() => () => {
     if (upload) URL.revokeObjectURL(upload)
