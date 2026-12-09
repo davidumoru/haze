@@ -75,8 +75,7 @@ h2,
   font-weight: 400;
 }
 
-.c-pink,
-[data-name="logo"] {
+.c-pink {
   --c: #ffc4ec;
   --hi: #ffeef9;
   --lo: rgb(214 60 150 / 0.38);
@@ -103,7 +102,8 @@ h2,
 }
 
 [data-name="frame"],
-[data-name="compare"] {
+[data-name="compare"],
+[data-name="logo"] {
   --c: #fff;
   --hi: #fff;
   --lo: rgb(200 60 140 / 0.28);
