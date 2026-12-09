@@ -373,9 +373,7 @@ export function Editor() {
             <CurvesEditor
               value={state.curves}
               channel={channel}
-              onValueChange={(curves, details) =>
-                details.reason === "imperative" ? commit({ curves }) : set({ curves })
-              }
+              onValueChange={(curves) => set({ curves })}
               onValueCommit={() => commit()}
             />
           </Card>
@@ -393,13 +391,11 @@ export function Editor() {
                 aria-label="Layer colour"
                 format="hex"
                 value={state.fill}
-                onValueChange={(fill, details) =>
-                  details.source === "agent" ? commit({ fill }) : set({ fill })
-                }
+                onValueChange={(fill) => set({ fill })}
                 onValueCommit={() => commit()}
               >
                 <Popover>
-                  <PopoverTrigger data-name="swatch-trigger">
+                  <PopoverTrigger data-name="swatch-trigger" aria-label="Colour picker">
                     <ColorPickerSwatch />
                     <span>{state.fill}</span>
                   </PopoverTrigger>

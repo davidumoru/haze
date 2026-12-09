@@ -12,6 +12,7 @@ Element.prototype.getAnimations = () => []
 Element.prototype.scrollIntoView = function () {}
 Element.prototype.checkVisibility = () => true
 Element.prototype.getClientRects = () => [] as unknown as DOMRectList
+HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext
 document.elementFromPoint = () => null
 document.elementsFromPoint = () => []
 globalThis.ResizeObserver ??= class {

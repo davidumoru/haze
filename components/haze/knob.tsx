@@ -39,17 +39,13 @@ export function Knob({ label, value, min, max, step, reset, format, onLive, onCo
         max={max}
         step={step}
         format={format}
-        onValueChange={(next, details) =>
-          details.source === "agent" || details.reason === "imperative"
-            ? onCommit(next)
-            : onLive(next)
-        }
+        onValueChange={onLive}
         onValueCommit={() => onCommit()}
       >
         <FieldLabel onDoubleClick={() => onCommit(reset)}>
           {label}
         </FieldLabel>
-        <SliderControl title="Double-click to reset" onDoubleClick={() => onCommit(reset)}>
+        <SliderControl onDoubleClick={() => onCommit(reset)}>
           <SliderTrack style={fill}>
             <SliderThumb />
           </SliderTrack>
