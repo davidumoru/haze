@@ -102,11 +102,16 @@ h2,
 }
 
 [data-name="frame"],
-[data-name="compare"],
-[data-name="logo"] {
+[data-name="compare"] {
   --c: #fff;
   --hi: #fff;
   --lo: rgb(200 60 140 / 0.28);
+}
+
+[data-name="logo"] {
+  --c: #fbeaf5;
+  --hi: #fff;
+  --lo: rgb(200 60 140 / 0.42);
 }
 
 :is(
