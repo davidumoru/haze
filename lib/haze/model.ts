@@ -113,7 +113,6 @@ export const BASE: Haze = {
 
 export const PRESETS: Record<string, Partial<Haze>> = {
   Dogwood: {
-    photo: "dogwood",
     curves: {
       rgb: [
         [0, 0.15],
@@ -146,11 +145,8 @@ export const PRESETS: Record<string, Partial<Haze>> = {
     texMode: 0,
     texOp: 50,
     fade: 8,
-    zoom: 1.3,
-    ox: -0.05,
   },
   "Petal pop": {
-    photo: "cosmos",
     curves: {
       rgb: [
         [0, 0],
@@ -191,12 +187,8 @@ export const PRESETS: Record<string, Partial<Haze>> = {
     tex: 1,
     texMode: 0,
     texOp: 30,
-    zoom: 1.4,
-    ox: 0.12,
-    oy: 0.08,
   },
   "Sky dye": {
-    photo: "blossom-sky",
     curves: {
       rgb: IDENTITY,
       r: [
@@ -229,10 +221,8 @@ export const PRESETS: Record<string, Partial<Haze>> = {
     tex: 2,
     texMode: 1,
     texOp: 55,
-    zoom: 1.8,
   },
   Sherbet: {
-    photo: "blossom-sky",
     curves: {
       rgb: [
         [0, 0.05],
@@ -261,12 +251,11 @@ export const PRESETS: Record<string, Partial<Haze>> = {
     texMode: 1,
     texOp: 40,
     fade: 4,
-    zoom: 1.6,
   },
-  "Plain photo": {},
 }
 
-const UNTRACKED = ["aspect", "zoom", "rot", "ox", "oy", "look", "lookSig"] as const
+const FRAMING = ["photo", "aspect", "zoom", "rot", "ox", "oy"] as const
+const UNTRACKED = [...FRAMING, "look", "lookSig"] as const
 
 export function signature(state: Haze) {
   const rest: Partial<Haze> = { ...state }
@@ -274,13 +263,16 @@ export function signature(state: Haze) {
   return JSON.stringify(rest)
 }
 
+function framing(state: Haze) {
+  return Object.fromEntries(FRAMING.map((key) => [key, state[key]])) as Pick<Haze, (typeof FRAMING)[number]>
+}
+
+export function resetEffects(state: Haze): Haze {
+  return { ...structuredClone(BASE), ...framing(state) }
+}
+
 export function applyLook(state: Haze, look: string): Haze {
-  const next: Haze = {
-    ...structuredClone(BASE),
-    ...structuredClone(PRESETS[look]),
-    aspect: state.aspect,
-  }
-  if (look === "Plain photo") next.photo = state.photo
+  const next: Haze = { ...resetEffects(state), ...structuredClone(PRESETS[look]) }
   next.look = look
   next.lookSig = signature(next)
   return next
@@ -391,7 +383,7 @@ export function goCrazy(state: Haze): Haze {
 }
 
 export function freshState(): Haze {
-  return applyLook({ ...BASE }, "Dogwood")
+  return applyLook({ ...BASE, zoom: 1.3, ox: -0.05 }, "Dogwood")
 }
 
 const STORAGE_KEY = "haze.v1"

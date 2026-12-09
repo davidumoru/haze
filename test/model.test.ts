@@ -6,6 +6,7 @@ import {
   applyLook,
   curvesLut,
   goCrazy,
+  resetEffects,
   spline,
   withLookTracked,
 } from "@/lib/haze/model"
@@ -26,13 +27,21 @@ test("a curve passes through its points and stays in range", () => {
   }
 })
 
-test("a look keeps the frame and is dropped once anything else changes", () => {
-  const look = applyLook({ ...BASE, aspect: "9:16", photo: "torp" }, "Sky dye")
-  expect(look.aspect).toBe("9:16")
-  expect(look.photo).toBe(PRESETS["Sky dye"].photo)
-  expect(withLookTracked({ ...look, zoom: 3 }).look).toBe("Sky dye")
+test("a look only changes effects and is dropped once an effect changes", () => {
+  const before = { ...BASE, aspect: "9:16" as const, photo: "torp", zoom: 2, ox: 0.1, hue: 90 }
+  const look = applyLook(before, "Sky dye")
+  expect(look).toMatchObject({ aspect: "9:16", photo: "torp", zoom: 2, ox: 0.1, hue: 0 })
+  expect(look.motion).toBe(PRESETS["Sky dye"].motion)
+  expect(withLookTracked({ ...look, zoom: 3, photo: "cosmos" }).look).toBe("Sky dye")
   expect(withLookTracked({ ...look, hue: 12 }).look).toBe("")
-  expect(applyLook({ ...BASE, photo: "torp" }, "Plain photo").photo).toBe("torp")
+})
+
+test("resetting effects keeps the photo and framing", () => {
+  const state = applyLook({ ...BASE, photo: "torp", zoom: 2, rot: 15 }, "Sherbet")
+  const reset = resetEffects(state)
+  expect(reset).toMatchObject({ photo: "torp", zoom: 2, rot: 15, look: "" })
+  expect(reset.curves).toEqual(BASE.curves)
+  expect(reset.grain).toBe(0)
 })
 
 test("going crazy only touches colour", () => {

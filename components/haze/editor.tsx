@@ -50,6 +50,7 @@ import {
   TEXTURE_MODES,
   applyLook,
   goCrazy,
+  resetEffects,
   shuffleCurve,
   type Aspect,
   type Channel,
@@ -319,7 +320,15 @@ export function Editor() {
       <main data-name="main">
         <Stage haze={haze} photoSrc={photoSrc} rendererRef={rendererRef} onPhotoError={onPhotoError} />
         <aside data-name="panel">
-          <Card title="Looks" tip="Start from a finished look, then change anything below. Double-click any slider to reset it.">
+          <Card
+            title="Looks"
+            tip="Start from a finished look, then change anything below. Double-click any slider to reset it."
+            actions={
+              <Button data-name="chip" className="c-pink" onClick={() => replace(resetEffects(latestRef.current))}>
+                Reset effects
+              </Button>
+            }
+          >
             <Segments
               label="Look"
               value={state.look || null}

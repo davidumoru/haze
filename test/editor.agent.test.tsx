@@ -16,6 +16,7 @@ const CONTROLS = [
   "Export",
   "Hold to compare",
   "Look",
+  "Reset effects",
   "Photo",
   "Upload image",
   "Shuffle curve",
@@ -87,7 +88,7 @@ test("an agent can build a look", async () => {
   await settle()
 
   const state = saved()
-  expect(state.photo).toBe("blossom-sky")
+  expect(state.photo).toBe("dogwood")
   expect(state.hue).toBe(40)
   expect(state.fillMode).toBe(2)
   expect(state.fill).toBe("#00aaff")
@@ -139,6 +140,27 @@ test("an agent can undo and go crazy from the toolbar", async () => {
   expect(result.ok, result.error?.message).toBe(true)
   await settle()
   expect(saved().look).toBe("Dogwood")
+})
+
+test("a look keeps the photo, and reset effects keeps it too", async () => {
+  render(<Editor />)
+  await settle()
+
+  let result = await agent.act({
+    steps: [
+      { ref: "Photo", action: "setValue", args: ["Cosmos"] },
+      { ref: "Look", action: "setValue", args: ["Sky dye"] },
+    ],
+  })
+  expect(result.ok, result.error?.message).toBe(true)
+  await settle()
+  expect(saved()).toMatchObject({ photo: "cosmos", look: "Sky dye", motion: 5 })
+
+  result = await agent.act({ steps: [{ ref: "Reset effects", action: "press" }] })
+  expect(result.ok, result.error?.message).toBe(true)
+  await settle()
+  expect(saved()).toMatchObject({ photo: "cosmos", look: "", motion: 0, grain: 0 })
+  expect(screen.queryByRole("radio", { name: "Plain photo" })).toBeNull()
 })
 
 test("an agent can reset a curve and pick a photo", async () => {
