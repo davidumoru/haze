@@ -263,9 +263,10 @@ export function Stage({ haze, photoSrc, rendererRef, onPhotoError }: StageProps)
         >
           <EyeIcon />
           <span>Hold to compare</span>
+          <kbd aria-hidden="true">\</kbd>
         </Button>
         <p id="stage-hint" data-name="hint">
-          Drag to move · scroll to zoom · or hold the \ key
+          Drag to move · scroll to zoom · double-click a slider to reset
         </p>
       </div>
       <FileInputDropzone target="document" data-name="drop">

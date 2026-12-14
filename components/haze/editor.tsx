@@ -59,7 +59,7 @@ import {
 import { connectAgent } from "@/lib/agent"
 import type { Renderer } from "@/lib/haze/renderer"
 import { CurvesEditor } from "./curves-editor"
-import { CrazyIcon, LogoIcon, RedoIcon, UndoIcon } from "./icons"
+import { CrazyIcon, LogoIcon, PlusIcon, RedoIcon, UndoIcon } from "./icons"
 import { Knob } from "./knob"
 import { Stage } from "./stage"
 import { useHaze } from "./use-haze"
@@ -115,11 +115,13 @@ function Card({ title, tip, actions, children }: { title: string; tip?: string; 
 
 function Segments<T extends string>({
   label,
+  name,
   value,
   items,
   onChange,
 }: {
   label: string
+  name?: string
   value: T | null
   items: [T, string][]
   onChange: (value: T) => void
@@ -127,6 +129,8 @@ function Segments<T extends string>({
   return (
     <SegmentedControl
       aria-label={label}
+      data-count={items.length}
+      data-name={name}
       value={value}
       onValueChange={(next) => next !== null && onChange(next as T)}
     >
@@ -308,13 +312,19 @@ export function Editor() {
           <KeyButton label="Go crazy" shortcut="g" className="c-lime" onPress={crazy}>
             <CrazyIcon />
           </KeyButton>
-          <ToolbarButton
-            render={<Button pendingAnnouncement="Exporting" onClick={exportPng} />}
-            data-name="export"
-            aria-keyshortcuts={exportHint.ariaKeyshortcuts}
-          >
-            Export
-          </ToolbarButton>
+          <Tooltip shortcut="e">
+            <TooltipTrigger
+              render={<ToolbarButton render={<Button pendingAnnouncement="Exporting" onClick={exportPng} />} />}
+              data-name="export"
+              aria-keyshortcuts={exportHint.ariaKeyshortcuts}
+            >
+              Export
+            </TooltipTrigger>
+            <TooltipContent sideOffset={14}>
+              {`${exportWidth} px PNG`}
+              <TooltipShortcut />
+            </TooltipContent>
+          </Tooltip>
         </Toolbar>
       </header>
       <main data-name="main">
@@ -322,7 +332,6 @@ export function Editor() {
         <aside data-name="panel">
           <Card
             title="Looks"
-            tip="Start from a finished look, then change anything below. Double-click any slider to reset it."
             actions={
               isEdited(state) && (
                 <Button
@@ -337,13 +346,14 @@ export function Editor() {
           >
             <Segments
               label="Look"
+              name="looks"
               value={state.look || null}
               items={Object.keys(PRESETS).map((k) => [k, k])}
               onChange={(look) => replace(applyLook(latestRef.current, look))}
             />
           </Card>
 
-          <Card title="Photo" tip="Pick a picture you like. Flowers, grass and skies blur best.">
+          <Card title="Photo">
             <div data-name="thumbs">
               <RadioGroup
                 aria-label="Photo"
@@ -357,7 +367,9 @@ export function Editor() {
                   </label>
                 ))}
               </RadioGroup>
-              <FileInputTrigger data-name="upload">Upload image</FileInputTrigger>
+              <FileInputTrigger data-name="upload" aria-label="Upload image">
+                <PlusIcon />
+              </FileInputTrigger>
             </div>
             <p data-name="credit">
               Samples from Wikimedia Commons: dogwood by David J. Stang (
@@ -370,7 +382,7 @@ export function Editor() {
 
           <Card
             title="Curves"
-            tip="Go crazy until you like it. Click to add a point, drag it off the box to remove it."
+            tip="Click to add a point, drag one out to remove it."
             actions={
               <div data-name="card-actions">
                 <Button data-name="chip" className="c-lemon" onClick={() => commit({ curves: { ...state.curves, [channel]: shuffleCurve(channel) } })}>
@@ -402,7 +414,7 @@ export function Editor() {
             {knob(RANGES.lit)}
           </Card>
 
-          <Card title="Colour layer" tip="A solid rectangle on top. Try every blending mode.">
+          <Card title="Colour layer">
             <Field data-name="picker">
               <FieldLabel>Layer colour</FieldLabel>
               <ColorPicker
@@ -458,7 +470,7 @@ export function Editor() {
             </label>
           </Card>
 
-          <Card title="Texture" tip="The most important step: print it onto something.">
+          <Card title="Texture">
             <Segments
               label="Print texture"
               value={String(state.tex)}
